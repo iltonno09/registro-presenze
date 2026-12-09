@@ -621,42 +621,42 @@
                          aria-checked="${isPresent}" 
                          tabindex="0"
                          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePersonAttendance('${person.id}');}"
-                         class="group relative cursor-pointer select-none rounded-2xl p-4 border-2 transition-all duration-200 flex flex-nowrap items-center justify-between gap-3 overflow-hidden shadow-xs hover:shadow-md focus:outline-none ${
+                         class="group relative cursor-pointer select-none rounded-2xl p-4 border-2 transition-all duration-200 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden shadow-xs hover:shadow-md focus:outline-none ${
                             isPresent 
                             ? 'bg-emerald-50/60 border-emerald-500' 
                             : 'bg-white border-slate-200 hover:border-indigo-300'
                          }">
                         
-                        <!-- Info Persona -->
-                        <div class="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
-                            <div class="w-11 h-11 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${
-                                isPresent 
-                                ? 'bg-emerald-600 text-white' 
-                                : 'bg-slate-100 text-slate-600 group-hover:bg-indigo-50 group-hover:text-indigo-600'
-                            }">
-                                ${escapeHtml(initials)}
-                            </div>
-                            <div class="min-w-0 flex-1 overflow-hidden">
-                                <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
-                                    <p class="text-base font-bold text-slate-900 truncate">
-                                        ${escapeHtml(person.nome)} ${escapeHtml(person.cognome)}
-                                    </p>
-                                    ${person.classe ? `
-                                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                                            ${escapeHtml(person.classe)}
-                                        </span>
-                                    ` : ''}
-                                </div>
-                                <p class="text-xs font-semibold mt-0.5 ${isPresent ? 'text-emerald-700' : 'text-slate-400'}">
-                                    ${isPresent ? 'Presente' : 'Assente'}
-                                </p>
-                            </div>
+                        <!-- Colonna 1: Avatar -->
+                        <div class="w-11 h-11 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${
+                            isPresent 
+                            ? 'bg-emerald-600 text-white' 
+                            : 'bg-slate-100 text-slate-600 group-hover:bg-indigo-50 group-hover:text-indigo-600'
+                        }">
+                            ${escapeHtml(initials)}
                         </div>
 
-                        <!-- Destra: Quadrato Spunta + Pulsante Elimina -->
+                        <!-- Colonna 2: Info Persona (vincolata a minmax(0, 1fr)) -->
+                        <div class="min-w-0 overflow-hidden">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <p class="text-base font-bold text-slate-900 truncate min-w-0">
+                                    ${escapeHtml(person.nome)} ${escapeHtml(person.cognome)}
+                                </p>
+                                ${person.classe ? `
+                                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                                        ${escapeHtml(person.classe)}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <p class="text-xs font-semibold mt-0.5 truncate ${isPresent ? 'text-emerald-700' : 'text-slate-400'}">
+                                ${isPresent ? 'Presente' : 'Assente'}
+                            </p>
+                        </div>
+
+                        <!-- Colonna 3: Quadrato Spunta + Pulsante Elimina (sempre a destra) -->
                         <div class="flex items-center gap-2 shrink-0">
                             <!-- Quadrato cliccabile per spunta -->
-                            <div class="w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-all duration-200 ${
+                            <div class="w-8 h-8 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${
                                 isPresent 
                                 ? 'bg-emerald-500 border-emerald-500 text-white scale-105 shadow-xs' 
                                 : 'bg-white border-slate-300 group-hover:border-indigo-400'
@@ -672,7 +672,7 @@
                             <button type="button" 
                                     onclick="event.stopPropagation(); confirmDeletePerson('${person.id}')" 
                                     title="Rimuovi persona dall'elenco"
-                                    class="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    class="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
