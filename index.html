@@ -621,7 +621,7 @@
                          aria-checked="${isPresent}" 
                          tabindex="0"
                          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePersonAttendance('${person.id}');}"
-                         class="group relative cursor-pointer select-none rounded-2xl p-4 border-2 transition-all duration-200 flex items-center justify-between gap-3 shadow-xs hover:shadow-md ${
+                         class="group relative cursor-pointer select-none rounded-2xl p-4 border-2 transition-all duration-200 flex flex-nowrap items-center justify-between gap-3 shadow-xs hover:shadow-md focus:outline-none ${
                             isPresent 
                             ? 'bg-emerald-50/60 border-emerald-500' 
                             : 'bg-white border-slate-200 hover:border-indigo-300'
