@@ -636,14 +636,14 @@
                             ${escapeHtml(initials)}
                         </div>
 
-                        <!-- Colonna 2: Info Persona (vincolata a minmax(0, 1fr)) -->
+                        <!-- Colonna 2: Info Persona (vincolata rigidamente in larghezza) -->
                         <div class="min-w-0 overflow-hidden">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <p class="text-base font-bold text-slate-900 truncate min-w-0">
+                            <div class="flex items-center gap-1.5 min-w-0 max-w-full">
+                                <p class="text-sm sm:text-base font-bold text-slate-900 truncate flex-1 min-w-0">
                                     ${escapeHtml(person.nome)} ${escapeHtml(person.cognome)}
                                 </p>
                                 ${person.classe ? `
-                                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                                    <span class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
                                         ${escapeHtml(person.classe)}
                                     </span>
                                 ` : ''}
