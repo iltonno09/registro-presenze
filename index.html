@@ -628,7 +628,7 @@
                          }">
                         
                         <!-- Info Persona -->
-                        <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
                             <div class="w-11 h-11 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${
                                 isPresent 
                                 ? 'bg-emerald-600 text-white' 
@@ -636,8 +636,8 @@
                             }">
                                 ${escapeHtml(initials)}
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 min-w-0">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0">
                                     <p class="text-base font-bold text-slate-900 truncate">
                                         ${escapeHtml(person.nome)} ${escapeHtml(person.cognome)}
                                     </p>
@@ -654,7 +654,7 @@
                         </div>
 
                         <!-- Destra: Quadrato Spunta + Pulsante Elimina -->
-                        <div class="flex items-center gap-2.5 shrink-0">
+                        <div class="flex items-center gap-2 shrink-0 ml-auto">
                             <!-- Quadrato cliccabile per spunta -->
                             <div class="w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-all duration-200 ${
                                 isPresent 
