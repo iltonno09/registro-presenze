@@ -719,6 +719,145 @@
                 `;
             }).join('');
 
+            liveCounter.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${presentCount} Presenti su ${people.length}`;
+        }
+
+        // Salva l'appello corrente su Firestore
+        async function saveAppello() {
+            if (people.length === 0) return;
+
+            if (!isCloudReady || !db || !currentUser) {
+                showToast('Connessione a Firestore non pronta. Riprova tra un attimo.', 'warning');
+                return;
+            }
+
+            const dateVal = document.getElementById('appello-date').value || new Date().toISOString().split('T')[0];
+            const records = {};
+            const snapshotNames = {};
+            let presentCount = 0;
+
+            people.forEach(p => {
+                const isPresent = Boolean(currentAttendance[p.id]);
+                records[p.id] = isPresent;
+                snapshotNames[p.id] = p.classe ? `${p.nome} ${p.cognome} (${p.classe})` : `${p.nome} ${p.cognome}`;
+                if (isPresent) presentCount++;
+            });
+
+            const sessionId = 'app_' + Date.now();
+            const sessionPayload = {
+                date: dateVal,
+                timestamp: new Date().toISOString(),
+                totalPeople: people.length,
+                presentCount: presentCount,
+                records: records,
+                snapshotNames: snapshotNames
+            };
+
+            try {
+                await setDoc(doc(getSessionsCollectionRef(), sessionId), sessionPayload);
+                showToast(`Appello del ${formatDateItalian(dateVal)} salvato (${presentCount}/${people.length} presenti)!`);
+            } catch (err) {
+                console.error('Errore salvataggio appello su Firestore:', err);
+                showToast('Errore durante il salvataggio dell’appello su Firestore.', 'error');
+            }
+        }
+
+        // Calcola e renderizza le statistiche e le percentuali di presenza
+        function renderStatistiche() {
+            const totalSessionsEl = document.getElementById('stat-total-sessions');
+            const globalAvgEl = document.getElementById('stat-global-avg');
+            const statsGrid = document.getElementById('stats-grid');
+
+            totalSessionsEl.textContent = sessions.length;
+
+            if (people.length === 0) {
+                globalAvgEl.textContent = '0%';
+                statsGrid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200 text-sm text-slate-500">
+                        Nessuna persona presente in elenco. Aggiungi persone nella scheda "Appello".
+                    </div>
+                `;
+                return;
+            }
+
+            let sumPercentages = 0;
+            let countedPeople = 0;
+
+            statsGrid.innerHTML = people.map(person => {
+                let totalSessionsForPerson = 0;
+                let presencesForPerson = 0;
+
+                sessions.forEach(sess => {
+                    if (sess.records && Object.prototype.hasOwnProperty.call(sess.records, person.id)) {
+                        totalSessionsForPerson++;
+                        if (sess.records[person.id] === true) {
+                            presencesForPerson++;
+                        }
+                    }
+                });
+
+                const percentage = totalSessionsForPerson > 0
+                    ? Math.round((presencesForPerson / totalSessionsForPerson) * 100)
+                    : 0;
+
+                if (totalSessionsForPerson > 0) {
+                    sumPercentages += percentage;
+                    countedPeople++;
+                }
+
+                const initials = `${person.nome.charAt(0)}${person.cognome.charAt(0)}`.toUpperCase();
+
+                let badgeColor = 'bg-slate-100 text-slate-600';
+                let barColor = 'bg-slate-400';
+                if (totalSessionsForPerson > 0) {
+                    if (percentage >= 75) {
+                        badgeColor = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        barColor = 'bg-emerald-500';
+                    } else if (percentage >= 50) {
+                        badgeColor = 'bg-amber-50 text-amber-700 border border-amber-200';
+                        barColor = 'bg-amber-500';
+                    } else {
+                        badgeColor = 'bg-rose-50 text-rose-700 border border-rose-200';
+                        barColor = 'bg-rose-500';
+                    }
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 font-bold text-sm flex items-center justify-center shrink-0">
+                                    ${escapeHtml(initials)}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-sm sm:text-base font-bold text-slate-900 truncate">
+                                            ${escapeHtml(person.nome)} ${escapeHtml(person.cognome)}
+                                        </p>
+                                        ${person.classe ? `
+                                            <span class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                                                ${escapeHtml(person.classe)}
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        ${presencesForPerson} presenze su ${totalSessionsForPerson} appelli
+                                    </p>
+                                </div>
+                            </div>
+
+                            <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold shrink-0 ${badgeColor}">
+                                ${percentage}%
+                            </span>
+                        </div>
+
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
             const globalAvg = countedPeople > 0 ? Math.round(sumPercentages / countedPeople) : 0;
             globalAvgEl.textContent = `${globalAvg}%`;
         }
