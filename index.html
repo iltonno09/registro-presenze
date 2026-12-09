@@ -438,25 +438,6 @@
             bootstrapApp();
         }
 
-        // Restituisce i riferimenti alle collezioni pubbliche condivise su Firestore
-        function getPeopleCollectionRef() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'persone');
-        }
-
-        function getSessionsCollectionRef() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'appelli');
-        }
-
-        // Inizializzazione al caricamento della pagina
-        document.addEventListener('DOMContentLoaded', async () => {
-            initDateInput();
-            initCurrentAttendance();
-            renderAppello();
-            renderStatistiche();
-
-            await initFirebaseCloud();
-        });
-
         // Inizializza Firebase Auth e ascolta in tempo reale Firestore
         async function initFirebaseCloud() {
             if (hasPlaceholderConfig(firebaseConfig)) {
