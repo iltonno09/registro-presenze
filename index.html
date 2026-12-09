@@ -347,8 +347,7 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // INCOLLA QUI LA CONFIGURAZIONE DEL TUO PROGETTO FIREBASE (PIANO SPARK)
-        // La trovi in Firebase Console -> Impostazioni progetto -> Le tue app (Web)
+        // CONFIGURAZIONE PROGETTO FIREBASE
         // =========================================================================
         const firebaseConfig = {
             apiKey: "AIzaSyD2nXg_qQ9q2mSGmgsmkX2oDyniwk2yy1M",
@@ -365,7 +364,7 @@
                 ? firebaseConfig.projectId
                 : 'registro-presenze-app');
 
-        // Dati iniziali pre-popolati (usati se la collezione persone su Firestore è vuota o in modalità anteprima locale)
+        // Dati iniziali pre-popolati (usati se la collezione persone su Firestore è vuota)
         const DEFAULT_PEOPLE = [
             { id: 'p1', nome: 'Marco', cognome: 'Rossi', classe: '3A' },
             { id: 'p2', nome: 'Giulia', cognome: 'Bianchi', classe: '3A' },
@@ -376,7 +375,7 @@
         ];
 
         // Stato dell'applicazione
-        let people = [];
+        let people = [...DEFAULT_PEOPLE];
         let sessions = [];
         let currentAttendance = {}; // Mappa { personId: boolean }
         let toastTimeout = null;
@@ -390,11 +389,53 @@
         let unsubscribePeople = null;
         let unsubscribeSessions = null;
 
+        // Espone subito le funzioni globali per gli attributi onclick/onsubmit HTML
+        window.switchView = switchView;
+        window.togglePersonAttendance = togglePersonAttendance;
+        window.markAll = markAll;
+        window.saveAppello = saveAppello;
+        window.openAddModal = openAddModal;
+        window.closeAddModal = closeAddModal;
+        window.handleAddPerson = handleAddPerson;
+        window.confirmDeletePerson = confirmDeletePerson;
+        window.openHistoryModal = openHistoryModal;
+        window.closeHistoryModal = closeHistoryModal;
+        window.openSessionDetail = openSessionDetail;
+        window.closeSessionDetailModal = closeSessionDetailModal;
+        window.backToHistoryModal = backToHistoryModal;
+        window.deleteSingleSession = deleteSingleSession;
+        window.openResetModal = openResetModal;
+        window.closeConfirmModal = closeConfirmModal;
+
         // Verifica se firebaseConfig contiene ancora valori segnaposto
         function hasPlaceholderConfig(cfg) {
             if (!cfg || typeof cfg !== 'object') return true;
             const requiredKeys = ['apiKey', 'authDomain', 'projectId', 'appId'];
             return requiredKeys.some(k => !cfg[k] || String(cfg[k]).includes('INSERISCI_QUI_'));
+        }
+
+        // Restituisce i riferimenti alle collezioni pubbliche condivise su Firestore
+        function getPeopleCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'persone');
+        }
+
+        function getSessionsCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'appelli');
+        }
+
+        // Avvio immediato (funziona sia prima che dopo DOMContentLoaded)
+        async function bootstrapApp() {
+            initDateInput();
+            initCurrentAttendance();
+            renderAppello();
+            renderStatistiche();
+            await initFirebaseCloud();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
         }
 
         // Restituisce i riferimenti alle collezioni pubbliche condivise su Firestore
@@ -1189,24 +1230,6 @@
             div.textContent = str;
             return div.innerHTML;
         }
-
-        // Espone le funzioni usate dagli attributi onclick/onsubmit HTML
-        window.switchView = switchView;
-        window.togglePersonAttendance = togglePersonAttendance;
-        window.markAll = markAll;
-        window.saveAppello = saveAppello;
-        window.openAddModal = openAddModal;
-        window.closeAddModal = closeAddModal;
-        window.handleAddPerson = handleAddPerson;
-        window.confirmDeletePerson = confirmDeletePerson;
-        window.openHistoryModal = openHistoryModal;
-        window.closeHistoryModal = closeHistoryModal;
-        window.openSessionDetail = openSessionDetail;
-        window.closeSessionDetailModal = closeSessionDetailModal;
-        window.backToHistoryModal = backToHistoryModal;
-        window.deleteSingleSession = deleteSingleSession;
-        window.openResetModal = openResetModal;
-        window.closeConfirmModal = closeConfirmModal;
     </script>
 </body>
 </html>
