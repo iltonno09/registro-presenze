@@ -790,7 +790,9 @@
             const globalAvgEl = document.getElementById('stat-global-avg');
             const statsGrid = document.getElementById('stats-grid');
 
-            totalSessionsEl.textContent = sessions.length;
+            // Usa il numero totale di appelli salvati come denominatore comune per tutti
+            const totalSessionsCount = sessions.length;
+            totalSessionsEl.textContent = totalSessionsCount;
 
             if (people.length === 0) {
                 globalAvgEl.textContent = '0%';
@@ -806,23 +808,20 @@
             let countedPeople = 0;
 
             statsGrid.innerHTML = people.map(person => {
-                let totalSessionsForPerson = 0;
+                // Conta le presenze effettive della persona sull'intero storico di appelli
                 let presencesForPerson = 0;
 
                 sessions.forEach(sess => {
-                    if (sess.records && Object.prototype.hasOwnProperty.call(sess.records, person.id)) {
-                        totalSessionsForPerson++;
-                        if (sess.records[person.id] === true) {
-                            presencesForPerson++;
-                        }
+                    if (sess.records && sess.records[person.id] === true) {
+                        presencesForPerson++;
                     }
                 });
 
-                const percentage = totalSessionsForPerson > 0
-                    ? Math.round((presencesForPerson / totalSessionsForPerson) * 100)
+                const percentage = totalSessionsCount > 0
+                    ? Math.round((presencesForPerson / totalSessionsCount) * 100)
                     : 0;
 
-                if (totalSessionsForPerson > 0) {
+                if (totalSessionsCount > 0) {
                     sumPercentages += percentage;
                     countedPeople++;
                 }
@@ -831,7 +830,7 @@
 
                 let badgeColor = 'bg-slate-100 text-slate-600';
                 let barColor = 'bg-slate-400';
-                if (totalSessionsForPerson > 0) {
+                if (totalSessionsCount > 0) {
                     if (percentage >= 75) {
                         badgeColor = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
                         barColor = 'bg-emerald-500';
@@ -843,6 +842,9 @@
                         barColor = 'bg-rose-500';
                     }
                 }
+
+                const presenceLabel = presencesForPerson === 1 ? 'presenza' : 'presenze';
+                const sessionLabel = totalSessionsCount === 1 ? 'appello' : 'appelli';
 
                 return `
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
@@ -863,7 +865,7 @@
                                         ` : ''}
                                     </div>
                                     <p class="text-xs text-slate-500 mt-0.5">
-                                        ${presencesForPerson} presenze su ${totalSessionsForPerson} appelli
+                                        ${presencesForPerson} ${presenceLabel} su ${totalSessionsCount} ${sessionLabel}
                                     </p>
                                 </div>
                             </div>
